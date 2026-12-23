@@ -36,6 +36,24 @@ pipeline {
             }
         }
 
+        stage('Parallel Checks') {
+            parallel {
+                stage('Unit Tests') {
+                    steps {
+                        withMaven(maven: 'Maven') {
+                            sh 'mvn test'
+                        }
+                    }
+                }
+
+                stage('Code Quality Check') {
+                    steps {
+                        echo 'Running code quality check...'
+                    }
+                }
+            }
+        }
+
         stage('Archive Artifacts') {
             steps {
                 archiveArtifacts(
@@ -45,21 +63,21 @@ pipeline {
             }
         }
 
-        stage('Run Tests') {
-            when {
-                expression { params.RUN_TESTS }
-            }
-            steps {
-                withMaven(maven: 'Maven') {
-                    sh 'mvn test'
-                }
-            }
-            post {
-                always {
-                    junit 'target/surefire-reports/*.xml'
-                }
-            }
-        }
+//         stage('Run Tests') {
+//             when {
+//                 expression { params.RUN_TESTS }
+//             }
+//             steps {
+//                 withMaven(maven: 'Maven') {
+//                     sh 'mvn test'
+//                 }
+//             }
+//             post {
+//                 always {
+//                     junit 'target/surefire-reports/*.xml'
+//                 }
+//             }
+//         }
 
         stage('Docker Build') {
             steps {
