@@ -36,6 +36,35 @@ pipeline {
             }
         }
 
+            stage('Push Docker Image') {
+                steps {
+                    withCredentials([
+                        usernamePassword(
+                            credentialsId: 'dockerhub-creds',
+                            usernameVariable: 'DOCKER_USER',
+                            passwordVariable: 'DOCKER_PASS'
+                        )
+                    ]) {
+                        sh '''
+                            set +x
+
+                            IMAGE="$DOCKER_USER/jenkins-demo:latest"
+
+                            echo "$DOCKER_PASS" | docker login \
+                                -u "$DOCKER_USER" \
+                                --password-stdin
+
+                            docker tag jenkins-demo:latest "$IMAGE"
+
+                            docker push "$IMAGE"
+
+                            docker logout
+                        '''
+                    }
+                }
+            }
+
+
         stage('Archive') {
             steps {
                 archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
