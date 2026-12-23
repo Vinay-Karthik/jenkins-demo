@@ -54,6 +54,20 @@ pipeline {
             }
         }
 
+        stage('SonarQube Analysis') {
+            steps {
+                withSonarQubeEnv('SonarQube') {
+                    withMaven(maven: 'Maven') {
+                        sh '''
+                            mvn sonar:sonar \
+                            -Dsonar.projectKey=jenkins-demo \
+                            -Dsonar.token=$SONAR_AUTH_TOKEN
+                        '''
+                    }
+                }
+            }
+        }
+
         stage('Archive Artifacts') {
             steps {
                 archiveArtifacts(
