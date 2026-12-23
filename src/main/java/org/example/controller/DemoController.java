@@ -10,4 +10,10 @@ public class DemoController {
    public String display() {
       return "Application working perfectly";
    }
+
+   @GetMapping("/bug")
+   public String bug() {
+      String text = null;
+      return text.toUpperCase(); // SonarQube Bug (S2259): NullPointerException will be thrown
+   }
 }
