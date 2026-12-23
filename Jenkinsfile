@@ -45,21 +45,13 @@ pipeline {
                             passwordVariable: 'DOCKER_PASS'
                         )
                     ]) {
-                        sh '''
-                            set +x
+                    sh '''
+                        docker login -u "$DOCKER_USER" -p "$DOCKER_PASS"
 
-                            IMAGE="$DOCKER_USER/jenkins-demo:latest"
+                        docker tag jenkins-demo:latest "$DOCKER_USER/jenkins-demo:latest"
 
-                            echo "$DOCKER_PASS" | docker login \
-                                -u "$DOCKER_USER" \
-                                --password-stdin
-
-                            docker tag jenkins-demo:latest "$IMAGE"
-
-                            docker push "$IMAGE"
-
-                            docker logout
-                        '''
+                        docker push "$DOCKER_USER/jenkins-demo:latest"
+                    '''
                     }
                 }
             }
