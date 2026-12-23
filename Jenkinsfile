@@ -61,12 +61,13 @@ pipeline {
                         sh '''
                             mvn sonar:sonar \
                             -Dsonar.projectKey=jenkins-demo \
-                            -Dsonar.token=$SONAR_AUTH_TOKEN
+                            -Dsonar.projectName=Jenkins Demo
                         '''
                     }
                 }
             }
         }
+
 
         stage('Archive Artifacts') {
             steps {
