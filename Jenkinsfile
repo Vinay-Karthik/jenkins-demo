@@ -59,15 +59,15 @@ pipeline {
                 withSonarQubeEnv('SonarQube') {
                     withMaven(maven: 'Maven') {
                         sh '''
-                            mvn sonar:sonar \
+                            mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.9.0.7382:sonar \
                             -Dsonar.projectKey=jenkins-demo \
-                            -Dsonar.projectName=Jenkins Demo
+                            -Dsonar.projectName="Jenkins Demo" \
+                            -Dsonar.token="$SONAR_AUTH_TOKEN"
                         '''
                     }
                 }
             }
         }
-
 
         stage('Archive Artifacts') {
             steps {
