@@ -1,6 +1,5 @@
 
 pipeline {
-
     agent any
 
     tools {
@@ -9,57 +8,27 @@ pipeline {
 
     stages {
 
-        stage('Checkout') {
+        stage('Build and Test') {
             steps {
-                echo 'Source code checked out from GitHub'
-            }
-        }
-
-        stage('Build') {
-            steps {
-                sh 'mvn -B clean compile'
-            }
-        }
-
-        stage('Test') {
-            steps {
-                sh 'mvn -B test'
-            }
-        }
-
-        stage('Package') {
-            steps {
-                sh 'mvn -B package'
+                withMaven(maven: 'Maven') {sh 'mvn clean package'}
             }
         }
 
         stage('Docker Build') {
             steps {
-                sh 'docker build -t jenkins-demo:latest .'
+                script {
+                    def image = docker.build('jenkins-demo:latest')
+                }
             }
         }
 
         stage('Docker Run') {
             steps {
-                sh 'docker run --rm jenkins-demo:latest'
+                script {
+                    docker.image('jenkins-demo:latest')
+                    .inside {sh 'java -version'}
+                }
             }
-        }
-
-        stage('Archive') {
-            steps {
-                archiveArtifacts artifacts: 'target/*.jar',
-                                 fingerprint: true
-            }
-        }
-    }
-
-    post {
-        success {
-            echo 'Java Docker pipeline completed successfully!'
-        }
-
-        failure {
-            echo 'Pipeline failed. Check console output.'
         }
     }
 }
