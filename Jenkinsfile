@@ -3,7 +3,7 @@ pipeline {
     agent any
 
     tools {
-        maven 'Maven-3.9'
+        maven 'Maven'
     }
 
     environment {
@@ -29,7 +29,7 @@ pipeline {
 
         stage('Build Maven Project') {
             steps {
-                withMaven(maven: 'Maven-3.9') {
+                withMaven(maven: 'Maven') {
                     sh 'mvn clean package -DskipTests'
                 }
             }
@@ -40,7 +40,7 @@ pipeline {
                 expression { params.RUN_TESTS }
             }
             steps {
-                withMaven(maven: 'Maven-3.9') {
+                withMaven(maven: 'Maven') {
                     sh 'mvn test'
                 }
             }
