@@ -1,7 +1,10 @@
+
 FROM eclipse-temurin:21-jre
 
 WORKDIR /app
 
 COPY target/*.jar app.jar
 
-CMD ["java", "-cp", "app.jar", "com.example.App"]
+EXPOSE 8080
+
+ENTRYPOINT ["java", "-jar", "app.jar"]
