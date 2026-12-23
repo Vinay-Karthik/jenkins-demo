@@ -114,11 +114,20 @@ pipeline {
     }
 
     post {
-        success {
-            echo 'Parameterized CI/CD pipeline completed successfully!'
+        always {
+            echo "Pipeline execution completed."
         }
+
+        success {
+            echo "SUCCESS: Application built and deployed successfully!"
+        }
+
         failure {
-            echo 'Pipeline failed. Check Console Output.'
+            echo "FAILURE: Please check the Jenkins console logs."
+        }
+
+        aborted {
+            echo "Pipeline was aborted."
         }
     }
 }
