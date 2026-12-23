@@ -58,13 +58,10 @@ pipeline {
 
         stage('Docker Run') {
             steps {
-                sh '''
-                    docker rm -f jenkins-demo-app || true
-                    docker run -d \
-                    --name jenkins-demo-app \
-                    -p 8081:8080 \
-                    ${DOCKERHUB_USER}/${IMAGE_NAME}:${VERSION}
-                '''
+                sh """
+                    docker rm -f jenkins-demo || true
+                    docker run -d --name jenkins-demo -p ${params.DEPLOY_PORT}:8080 ${DOCKERHUB_USER}/${IMAGE_NAME}:${params.VERSION}
+                """
             }
         }
 
