@@ -6,7 +6,7 @@ pipeline {
 
         stage('Checkout') {
             steps {
-                echo 'Getting source code from GitHub updated'
+                echo 'Getting source code from GitHub updated the webhook'
             }
         }
 
