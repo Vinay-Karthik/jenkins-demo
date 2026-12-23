@@ -9,6 +9,7 @@ pipeline {
     environment {
         DOCKERHUB_USER = 'vinaykarthikk'
         IMAGE_NAME = 'jenkins-demo'
+        MAVEN_OPTS = '-Dmaven.repo.local=/var/jenkins_home/.m2/repository'
     }
 
     stages {
