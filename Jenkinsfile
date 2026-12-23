@@ -3,7 +3,12 @@ pipeline {
     agent any
 
     tools {
-        maven 'Maven'
+        maven 'Maven-3.9'
+    }
+
+    environment {
+        DOCKERHUB_USER = 'vinaykarthikk'
+        IMAGE_NAME = 'jenkins-demo'
     }
 
     stages {
@@ -22,10 +27,21 @@ pipeline {
             }
         }
 
-        stage('Build and Test') {
+        stage('Build Maven Project') {
             steps {
-                withMaven(maven: 'Maven') {
-                    sh 'mvn clean package'
+                withMaven(maven: 'Maven-3.9') {
+                    sh 'mvn clean package -DskipTests'
+                }
+            }
+        }
+
+        stage('Run Tests') {
+            when {
+                expression { params.RUN_TESTS }
+            }
+            steps {
+                withMaven(maven: 'Maven-3.9') {
+                    sh 'mvn test'
                 }
             }
         }
@@ -33,50 +49,60 @@ pipeline {
         stage('Docker Build') {
             steps {
                 script {
-                    docker.build('jenkins-demo:latest')
+                    docker.build(
+                        "${DOCKERHUB_USER}/${IMAGE_NAME}:${params.VERSION}"
+                    )
                 }
             }
         }
 
         stage('Docker Run') {
             steps {
-                sh 'docker run -d --name jenkins-demo-app -p 8081:8080 jenkins-demo:latest'
+                sh '''
+                    docker rm -f jenkins-demo-app || true
+                    docker run -d \
+                    --name jenkins-demo-app \
+                    -p 8081:8080 \
+                    ${DOCKERHUB_USER}/${IMAGE_NAME}:${VERSION}
+                '''
             }
         }
 
         stage('Push Docker Image') {
-                steps {
-                    withCredentials([
-                        usernamePassword(
-                            credentialsId: 'dockerhub-creds',
-                            usernameVariable: 'DOCKER_USER',
-                            passwordVariable: 'DOCKER_PASS'
-                        )
-                    ]) {
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-creds',
+                        usernameVariable: 'DOCKER_USER',
+                        passwordVariable: 'DOCKER_PASS'
+                    )
+                ]) {
                     sh '''
-                        docker login -u "$DOCKER_USER" -p "$DOCKER_PASS"
+                        echo "$DOCKER_PASS" | docker login \
+                        -u "$DOCKER_USER" --password-stdin
 
-                        docker tag jenkins-demo:latest "$DOCKER_USER/jenkins-demo:latest"
+                        docker push ${DOCKERHUB_USER}/${IMAGE_NAME}:${VERSION}
 
-                        docker push "$DOCKER_USER/jenkins-demo:latest"
+                        docker logout
                     '''
-                    }
                 }
             }
+        }
 
-        stage('Archive') {
+        stage('Deployment') {
             steps {
-                archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
+                echo "Deployment environment: ${params.ENVIRONMENT}"
+                echo "Docker image version: ${params.VERSION}"
             }
         }
     }
 
     post {
         success {
-            echo 'Pipeline completed successfully!'
+            echo 'Parameterized CI/CD pipeline completed successfully!'
         }
         failure {
-            echo 'Pipeline failed. Check console output.'
+            echo 'Pipeline failed. Check Console Output.'
         }
     }
 }
