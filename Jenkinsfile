@@ -71,6 +71,18 @@ pipeline {
             }
         }
 
+        stage('Production Approval') {
+            when {
+                expression {
+                    params.ENVIRONMENT == 'prod'
+                }
+            }
+            steps {
+                input message: 'Approve production deployment?',
+                      ok: 'Deploy to Production'
+            }
+        }
+
         stage('Docker Run') {
             steps {
                 script {
