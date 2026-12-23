@@ -33,6 +33,18 @@ pipeline {
             }
         }
 
+        stage('Docker Build') {
+            steps {
+                sh 'docker build -t jenkins-demo:latest .'
+            }
+        }
+
+        stage('Docker Run') {
+            steps {
+                sh 'docker run --rm jenkins-demo:latest'
+            }
+        }
+
         stage('Archive') {
             steps {
                 archiveArtifacts artifacts: 'target/*.jar',
@@ -43,11 +55,11 @@ pipeline {
 
     post {
         success {
-            echo 'Java application built successfully!'
+            echo 'Java Docker pipeline completed successfully!'
         }
 
         failure {
-            echo 'Java application build failed!'
+            echo 'Pipeline failed. Check console output.'
         }
     }
 }
