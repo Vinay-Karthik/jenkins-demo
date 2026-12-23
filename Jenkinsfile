@@ -36,6 +36,15 @@ pipeline {
             }
         }
 
+        stage('Archive Artifacts') {
+            steps {
+                archiveArtifacts(
+                    artifacts: 'target/*.jar',
+                    fingerprint: true
+                )
+            }
+        }
+
         stage('Run Tests') {
             when {
                 expression { params.RUN_TESTS }
