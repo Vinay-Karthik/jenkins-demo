@@ -1,40 +1,53 @@
 
 pipeline {
+
     agent any
+
+    tools {
+        maven 'Maven'
+    }
 
     stages {
 
         stage('Checkout') {
             steps {
-                echo 'Getting source code from GitHub updated the webhook'
+                echo 'Source code checked out from GitHub'
             }
         }
 
         stage('Build') {
             steps {
-                echo 'Building application'
+                sh 'mvn -B clean compile'
             }
         }
 
         stage('Test') {
             steps {
-                echo 'Running test cases'
+                sh 'mvn -B test'
             }
         }
 
-        stage('Deploy') {
+        stage('Package') {
             steps {
-                echo 'Deploying application'
+                sh 'mvn -B package'
+            }
+        }
+
+        stage('Archive') {
+            steps {
+                archiveArtifacts artifacts: 'target/*.jar',
+                                 fingerprint: true
             }
         }
     }
 
     post {
         success {
-            echo 'GitHub to Jenkins pipeline successful!'
+            echo 'Java application built successfully!'
         }
+
         failure {
-            echo 'Pipeline failed!'
+            echo 'Java application build failed!'
         }
     }
 }
