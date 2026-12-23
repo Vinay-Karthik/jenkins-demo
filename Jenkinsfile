@@ -8,27 +8,47 @@ pipeline {
 
     stages {
 
+        stage('Checkout') {
+            steps {
+                echo 'Source code checked out from GitHub'
+            }
+        }
+
         stage('Build and Test') {
             steps {
-                withMaven(maven: 'Maven') {sh 'mvn clean package'}
+                withMaven(maven: 'Maven') {
+                    sh 'mvn clean package'
+                }
             }
         }
 
         stage('Docker Build') {
             steps {
                 script {
-                    def image = docker.build('jenkins-demo:latest')
+                    docker.build('jenkins-demo:latest')
                 }
             }
         }
 
         stage('Docker Run') {
             steps {
-                script {
-                    docker.image('jenkins-demo:latest')
-                    .inside {sh 'java -version'}
-                }
+                sh 'docker run -d --name jenkins-demo-app -p 8081:8080 jenkins-demo:latest'
             }
+        }
+
+        stage('Archive') {
+            steps {
+                archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Pipeline completed successfully!'
+        }
+        failure {
+            echo 'Pipeline failed. Check console output.'
         }
     }
 }
