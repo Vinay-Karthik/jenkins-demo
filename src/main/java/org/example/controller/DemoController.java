@@ -3,6 +3,8 @@ package org.example.controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.concurrent.atomic.AtomicInteger;
+
 @RestController
 public class DemoController {
 
@@ -13,7 +15,10 @@ public class DemoController {
 
    @GetMapping("/bug")
    public String bug() {
-      int unusedNumber = 100;
-      return "Application is working";
+      AtomicInteger number = new AtomicInteger(100);
+      if (number.equals(new AtomicInteger(100))) {
+         return "Values are equal";
+      }
+      return "Values are different";
    }
 }
