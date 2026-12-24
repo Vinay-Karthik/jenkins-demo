@@ -13,7 +13,8 @@ public class DemoController {
 
    @GetMapping("/bug")
    public String bug() {
-      String text = null;
-      return text.toUpperCase(); // SonarQube Bug (S2259): NullPointerException will be thrown
+      int unusedNumber = 100;
+      return "Application is working";
    }
+
 }
