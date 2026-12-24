@@ -13,6 +13,15 @@ public class DemoController {
       return "Application working perfectly";
    }
 
+//   @GetMapping("/bug") // S2204 bug , tried S1481
+//   public String bug() {
+//      AtomicInteger number = new AtomicInteger(100);
+//      if (number.equals(new AtomicInteger(100))) {
+//         return "Values are equal";
+//      }
+//      return "Values are different";
+//   }
+
    @GetMapping("/bug")
    public String bug() {
       AtomicInteger number = new AtomicInteger(100);
