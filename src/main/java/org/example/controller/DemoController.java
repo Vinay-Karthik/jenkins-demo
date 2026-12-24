@@ -16,5 +16,4 @@ public class DemoController {
       int unusedNumber = 100;
       return "Application is working";
    }
-
 }
