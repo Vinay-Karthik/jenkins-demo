@@ -40,6 +40,7 @@
 #ENTRYPOINT ["java", "-jar", "app.jar"]
 
 
+
 FROM eclipse-temurin:21-jre AS builder
 
 WORKDIR /app
