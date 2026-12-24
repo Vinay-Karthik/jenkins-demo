@@ -1,3 +1,5 @@
 spring:
   application:
     name: SampleDemo
+server:
+  port: 9090

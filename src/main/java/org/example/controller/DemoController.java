@@ -8,9 +8,14 @@ import java.util.concurrent.atomic.AtomicInteger;
 @RestController
 public class DemoController {
 
+//   @GetMapping("/display")
+//   public Object display() {
+//      throw new RuntimeException("This is a runtime exception");
+//   }
+
    @GetMapping("/display")
    public String display() {
-      return "Application working perfectly";
+      return "This is a display method";
    }
 
 //   @GetMapping("/bug") // S2204 bug , tried S1481

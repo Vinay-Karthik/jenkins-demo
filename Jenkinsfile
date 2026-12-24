@@ -31,20 +31,20 @@ pipeline {
         stage('Build Maven Project') {
             steps {
                 withMaven(maven: 'Maven') {
-                    sh 'mvn clean package -DskipTests'
+                    sh 'mvn clean verify'
                 }
             }
         }
 
         stage('Parallel Checks') {
-            parallel {
-                stage('Unit Tests') {
-                    steps {
-                        withMaven(maven: 'Maven') {
-                            sh 'mvn test'
-                        }
-                    }
-                }
+//             parallel {
+//                 stage('Unit Tests') {
+//                     steps {
+//                         withMaven(maven: 'Maven') {
+//                             sh 'mvn test'
+//                         }
+//                     }
+//                 }
 
                 stage('Code Quality Check') {
                     steps {
@@ -63,6 +63,7 @@ pipeline {
                             -Dsonar.projectKey=jenkins-demo \
                             -Dsonar.projectName="Jenkins Demo" \
                             -Dsonar.token="$SONAR_AUTH_TOKEN"
+                            -Dsonar.coverage.jacoco.xmlReportPaths=target/site/jacoco/jacoco.xml
                         '''
                     }
                 }
@@ -103,15 +104,27 @@ pipeline {
 //             }
 //         }
 
-        stage('Docker Build') {
-            steps {
-                script {
-                    docker.build(
-                        "${DOCKERHUB_USER}/${IMAGE_NAME}:${params.VERSION}"
-                    )
+//         stage('Docker Build') {
+//             steps {
+//                 script {
+//                     docker.build(
+//                         "${DOCKERHUB_USER}/${IMAGE_NAME}:${params.VERSION}"
+//                     )
+//                 }
+//             }
+//         }
+
+            stage('Docker Build') {
+                steps {
+                    script {
+                        withEnv(['DOCKER_BUILDKIT=1']) {
+                            docker.build(
+                                "${DOCKERHUB_USER}/${IMAGE_NAME}:${params.VERSION}"
+                            )
+                        }
+                    }
                 }
             }
-        }
 
         stage('Production Approval') {
             when {
