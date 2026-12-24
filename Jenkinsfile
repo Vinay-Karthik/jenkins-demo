@@ -2,6 +2,11 @@
 pipeline {
     agent any
 
+    options {
+        disableConcurrentBuilds()
+        timestamps()
+    }
+
     tools {
         maven 'Maven'
     }
