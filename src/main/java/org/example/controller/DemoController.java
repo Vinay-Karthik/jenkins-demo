@@ -25,7 +25,7 @@ public class DemoController {
    @GetMapping("/bug")
    public String bug() {
       AtomicInteger number = new AtomicInteger(100);
-      if (number.equals(new AtomicInteger(100))) {
+      if (number.get() == 100) {
          return "Values are equal";
       }
       return "Values are different";
